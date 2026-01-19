@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMW Parts Catalog</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .catalog-container, .add-part-form, .search-box {
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 400px;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .part-card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+    .part-card h3 {
+      margin: 0 0 5px 0;
+    }
+    .typoheader{
+      width: 100%;
+      height: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .test, .addto, .why{
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="typoheader">
+  <h3 class="test">Balance: $0.00</h3>
+  <button class="addto" id="topup">Top up balance</button>
+  <button class="why" id="info">For what you can use that?</button>
+</div>
+
+<h1>BMW Parts Local Catalog</h1>
+
+<div class="add-part-form">
+  <h2>Add a new part</h2>
+  <input type="text" id="partName" placeholder="Part Name">
+  <input type="text" id="carModel" placeholder="Car Model">
+  <select id="status">
+    <option value="Available">Available</option>
+    <option value="Out of Stock">Out of Stock</option>
+    <option value="Reserved">Reserved</option>
+  </select>
+  <input type="number" id="price" placeholder="Price" min="0">
+  <button id="addPartBtn">Add Part</button>
+</div>
+
+<div class="search-box">
+  <h2>Search parts</h2>
+  <input type="text" id="searchInput" placeholder="Search by name or car model">
+</div>
+
+<div class="catalog-container" id="catalog">
+  <h2>Parts Catalog</h2>
+</div>
+
+<script>
+  const addBtn = document.getElementById('addPartBtn');
+  const catalog = document.getElementById('catalog');
+  const searchInput = document.getElementById('searchInput');
+
+  let parts = JSON.parse(localStorage.getItem('bmwParts')) || [];
+  let balance = parseFloat(localStorage.getItem('balance')) || 0;
+
+  const balanceDisplay = document.querySelector('.test');
+  const topupBtn = document.getElementById('topup');
+  const infoBtn = document.getElementById('info');
+
+  function updateBalanceDisplay() {
+    balanceDisplay.textContent = `Balance: $${balance.toFixed(2)}`;
+  }
+
+  function renderCatalog(list = parts) {
+    catalog.innerHTML = '<h2>Parts Catalog</h2>';
+
+    if (list.length === 0) {
+      catalog.innerHTML += '<p>No parts found.</p>';
+      return;
+    }
+
+    list.forEach((part, index) => {
+      const partCard = document.createElement('div');
+      partCard.classList.add('part-card');
+      partCard.innerHTML = `
+                <h3>${part.name}</h3>
+                <p><strong>Car Model:</strong> ${part.model}</p>
+                <p><strong>Status:</strong> ${part.status}</p>
+                <p><strong>Price:</strong> $${parseFloat(part.price).toFixed(2)}</p>
+                <button onclick="deletePart(${index})">Delete</button>
+            `;
+      catalog.appendChild(partCard);
+    });
+  }
+
+  addBtn.addEventListener('click', () => {
+    const name = partName.value.trim();
+    const model = carModel.value.trim();
+    const status = document.getElementById('status').value;
+    const price = priceInput = document.getElementById('price').value;
+
+    if (!name || !model || !price) {
+      alert('Please fill all fields');
+      return;
+    }
+
+    parts.push({ name, model, status, price });
+    localStorage.setItem('bmwParts', JSON.stringify(parts));
+
+    partName.value = '';
+    carModel.value = '';
+    document.getElementById('price').value = '';
+
+    renderCatalog();
+  });
+
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    const filtered = parts.filter(p =>
+      p.name.toLowerCase().includes(query) ||
+      p.model.toLowerCase().includes(query)
+    );
+    renderCatalog(filtered);
+  });
+
+  function deletePart(index) {
+    if (confirm('Delete this part?')) {
+      parts.splice(index, 1);
+      localStorage.setItem('bmwParts', JSON.stringify(parts));
+      renderCatalog();
+    }
+  }
+
+  topupBtn.addEventListener('click', () => {
+    const amount = parseFloat(prompt('Enter amount:'));
+    if (!isNaN(amount) && amount > 0) {
+      balance += amount;
+      localStorage.setItem('balance', balance);
+      updateBalanceDisplay();
+    }
+  });
+
+  infoBtn.addEventListener('click', () => {
+    alert('This balance can be used to track your income.');
+  });
+
+  updateBalanceDisplay();
+  renderCatalog();
+</script>
+
+</body>
+</html>
